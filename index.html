@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saudi Tax Invoice Builder — ZATCA Format</title>
+  <link rel="stylesheet" href="invoice.css" />
+</head>
+<body>
+  <header class="toolbar">
+    <div class="brand">
+      <div class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 2h9l5 5v13a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z"/>
+          <path d="M14 2v5h5"/>
+          <path d="M8.5 12h7"/>
+          <path d="M8.5 16h7"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-title">Saudi Tax Invoice Builder</div>
+        <div class="brand-sub">ZATCA format · Arabic / English · A4 print-ready</div>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn ghost" id="reset-btn">Reset</button>
+      <button type="button" class="btn ghost" id="xml-btn">Export XML</button>
+      <button type="button" class="btn primary" id="print-btn">Print / Save PDF</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- ===================== EDITOR ===================== -->
+    <aside class="editor" id="editor">
+
+      <details class="sec" open>
+        <summary><span id="details-title-en">Invoice details</span><span class="sec-ar" id="details-title-ar">بيانات الفاتورة</span></summary>
+        <div class="sec-body">
+          <div class="field">
+            <label>Document type / نوع المستند</label>
+            <div class="seg" role="radiogroup" aria-label="Document type">
+              <label class="seg-opt">
+                <input type="radio" name="docType" id="type-standard" value="standard" />
+                <span>Tax Invoice<small>فاتورة ضريبية</small></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="docType" id="type-simplified" value="simplified" />
+                <span>Simplified<small>فاتورة ضريبية مبسطة</small></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="docType" id="type-credit" value="credit" />
+                <span>Credit Note<small>إشعار دائن</small></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="docType" id="type-debit" value="debit" />
+                <span>Debit Note<small>إشعار مدين</small></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="docType" id="type-quotation" value="quotation" />
+                <span>Quotation<small>عرض سعر</small></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="docType" id="type-proforma" value="proforma" />
+                <span>Proforma<small>فاتورة أولية</small></span>
+              </label>
+              <label class="seg-opt">
+                <input type="radio" name="docType" id="type-delivery" value="delivery" />
+                <span>Delivery Note<small>سند تسليم</small></span>
+              </label>
+            </div>
+          </div>
+
+          <div class="note-extra" id="note-extra" hidden>
+            <div class="grid2">
+              <div class="field">
+                <label for="f-ref-invoice">Reference invoice no. / الفاتورة المرجعية</label>
+                <input type="text" id="f-ref-invoice" data-bind="refInvoice" maxlength="40" dir="ltr" spellcheck="false" autocomplete="off" placeholder="INV-2026-0001" />
+              </div>
+              <div class="field">
+                <label for="f-ref-date">Original invoice date / تاريخ الفاتورة الأصلية</label>
+                <input type="date" id="f-ref-date" data-bind="refDate" />
+              </div>
+            </div>
+            <div class="field">
+              <label for="f-reason">Reason for issuance / سبب الإصدار</label>
+              <input type="text" id="f-reason" data-bind="reason" maxlength="127" placeholder="e.g. Goods returned / إرجاع بضاعة" />
+              <p class="hint" id="hint-reason">Required on credit / debit notes — exported as the reason for issuance (max 127 characters)</p>
+            </div>
+            <div class="field">
+              <label>Original invoice type / نوع الفاتورة الأصلية</label>
+              <div class="seg seg-2" role="radiogroup" aria-label="Original invoice type">
+                <label class="seg-opt">
+                  <input type="radio" name="noteMode" id="notemode-standard" value="standard" />
+                  <span>Standard (B2B)<small>فاتورة ضريبية</small></span>
+                </label>
+                <label class="seg-opt">
+                  <input type="radio" name="noteMode" id="notemode-simplified" value="simplified" />
+                  <span>Simplified (B2C)<small>فاتورة مبسطة</small></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="f-number" id="lbl-number">Invoice number / رقم الفاتورة</label>
+            <input type="text" id="f-number" data-bind="invoiceNumber" maxlength="40" dir="ltr" spellcheck="false" />
+          </div>
+          <div class="field">
+            <label for="f-subject">Subject / Project &mdash; الموضوع / المشروع</label>
+            <input type="text" id="f-subject" data-bind="subject" maxlength="120" placeholder="Supply of IT services &amp; software licences / توريد خدمات تقنية وتراخيص برمجية" />
+          </div>
+          <div class="grid3">
+            <div class="field">
+              <label for="f-issue">Issue date</label>
+              <input type="date" id="f-issue" data-bind="issueDate" />
+            </div>
+            <div class="field">
+              <label for="f-po">PO No. / Doc. No. <span class="label-ar">رقم أمر الشراء / المستند</span></label>
+              <input type="text" id="f-po" data-bind="poNumber" maxlength="40" dir="ltr" spellcheck="false" autocomplete="off" placeholder="PO-2026-0447" />
+            </div>
+            <div class="field">
+              <label for="f-due" id="lbl-due">Due date</label>
+              <input type="date" id="f-due" data-bind="dueDate" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Document format / تنسيق المستند</label>
+            <div class="fmt-row" role="radiogroup" aria-label="Document format">
+              <label class="fmt-opt">
+                <input type="radio" name="format" id="fmt-emerald" value="emerald" />
+                <span><i style="--sw:#0d6b4f;--sw2:#d9ebe3"></i>Emerald</span>
+              </label>
+              <label class="fmt-opt">
+                <input type="radio" name="format" id="fmt-navy" value="navy" />
+                <span><i style="--sw:#143a6b;--sw2:#d6e2f2"></i>Navy</span>
+              </label>
+              <label class="fmt-opt">
+                <input type="radio" name="format" id="fmt-burgundy" value="burgundy" />
+                <span><i style="--sw:#7b2233;--sw2:#eed6db"></i>Burgundy</span>
+              </label>
+              <label class="fmt-opt">
+                <input type="radio" name="format" id="fmt-graphite" value="graphite" />
+                <span><i style="--sw:#1f2937;--sw2:#dde1e7"></i>Graphite</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span>Seller</span><span class="sec-ar">البائع</span></summary>
+        <div class="sec-body">
+          <div class="field">
+            <label for="f-seller-name-ar">Seller name — Arabic / الاسم بالعربية</label>
+            <input type="text" id="f-seller-name-ar" data-bind="seller.nameAr" dir="rtl" maxlength="90" />
+          </div>
+          <div class="field">
+            <label for="f-seller-name-en">Seller name — English</label>
+            <input type="text" id="f-seller-name-en" data-bind="seller.nameEn" maxlength="90" />
+          </div>
+          <div class="field">
+            <label for="f-seller-addr-ar">Address — Arabic / العنوان بالعربية</label>
+            <input type="text" id="f-seller-addr-ar" data-bind="seller.addrAr" dir="rtl" maxlength="160" />
+          </div>
+          <div class="field">
+            <label for="f-seller-addr-en">Address — English</label>
+            <input type="text" id="f-seller-addr-en" data-bind="seller.addrEn" maxlength="160" />
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="f-seller-vat">VAT number / الرقم الضريبي</label>
+              <input type="text" id="f-seller-vat" data-bind="seller.vat" maxlength="15" inputmode="numeric" dir="ltr" spellcheck="false" autocomplete="off" />
+              <p class="hint" id="hint-seller-vat">15 digits — starts and ends with 3</p>
+            </div>
+            <div class="field">
+              <label for="f-seller-cr">CR number / السجل التجاري</label>
+              <input type="text" id="f-seller-cr" data-bind="seller.cr" maxlength="15" inputmode="numeric" dir="ltr" spellcheck="false" autocomplete="off" />
+            </div>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="f-seller-phone">Phone / الهاتف</label>
+              <input type="text" id="f-seller-phone" data-bind="seller.phone" maxlength="40" dir="ltr" />
+            </div>
+            <div class="field">
+              <label for="f-seller-email">Email / البريد</label>
+              <input type="text" id="f-seller-email" data-bind="seller.email" maxlength="60" dir="ltr" spellcheck="false" />
+            </div>
+          </div>
+          <div class="field">
+            <label>Logo / الشعار</label>
+            <div class="logo-row">
+              <label class="btn tiny ghost file-btn">Upload logo<input type="file" id="f-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden /></label>
+              <span class="logo-status" id="logo-status">No logo — monogram is used</span>
+              <button type="button" class="btn tiny ghost" id="logo-remove" hidden>Remove</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span>Buyer / Customer</span><span class="sec-ar">المشتري</span></summary>
+        <div class="sec-body">
+          <div class="field">
+            <label for="f-buyer-name-ar">Buyer name — Arabic / الاسم بالعربية</label>
+            <input type="text" id="f-buyer-name-ar" data-bind="buyer.nameAr" dir="rtl" maxlength="90" />
+          </div>
+          <div class="field">
+            <label for="f-buyer-name-en">Buyer name — English</label>
+            <input type="text" id="f-buyer-name-en" data-bind="buyer.nameEn" maxlength="90" />
+          </div>
+          <div class="field">
+            <label for="f-buyer-addr-ar">Address — Arabic / العنوان بالعربية</label>
+            <input type="text" id="f-buyer-addr-ar" data-bind="buyer.addrAr" dir="rtl" maxlength="160" />
+          </div>
+          <div class="field">
+            <label for="f-buyer-addr-en">Address — English</label>
+            <input type="text" id="f-buyer-addr-en" data-bind="buyer.addrEn" maxlength="160" />
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="f-buyer-vat">VAT number / الرقم الضريبي</label>
+              <input type="text" id="f-buyer-vat" data-bind="buyer.vat" maxlength="15" inputmode="numeric" dir="ltr" spellcheck="false" autocomplete="off" />
+              <p class="hint" id="hint-buyer-vat">Optional — needed on standard invoices to VAT-registered buyers</p>
+            </div>
+            <div class="field">
+              <label for="f-buyer-cr">CR number / السجل التجاري</label>
+              <input type="text" id="f-buyer-cr" data-bind="buyer.cr" maxlength="15" inputmode="numeric" dir="ltr" spellcheck="false" autocomplete="off" />
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span>Bank details</span><span class="sec-ar">بيانات الحساب البنكي</span></summary>
+        <div class="sec-body">
+          <div class="field">
+            <label for="f-seller-bank">Bank name / اسم البنك</label>
+            <input type="text" id="f-seller-bank" data-bind="seller.bankName" maxlength="80" />
+          </div>
+          <div class="field">
+            <label for="f-seller-bank-acc">Account holder name / اسم صاحب الحساب</label>
+            <input type="text" id="f-seller-bank-acc" data-bind="seller.bankAccName" maxlength="90" />
+          </div>
+          <div class="field">
+            <label for="f-seller-iban">IBAN / رقم الآيبان</label>
+            <input type="text" id="f-seller-iban" data-bind="seller.iban" maxlength="34" dir="ltr" spellcheck="false" autocomplete="off" placeholder="SA00 0000 0000 0000 0000 0000" />
+            <p class="hint" id="hint-seller-iban">Saudi IBAN — SA followed by 22 digits</p>
+          </div>
+          <div class="grid2">
+            <div class="field">
+              <label for="f-seller-account">Account number / رقم الحساب</label>
+              <input type="text" id="f-seller-account" data-bind="seller.bankAccount" maxlength="34" dir="ltr" spellcheck="false" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="f-seller-swift">SWIFT / BIC / رمز السويفت</label>
+              <input type="text" id="f-seller-swift" data-bind="seller.swift" maxlength="11" dir="ltr" spellcheck="false" autocomplete="off" />
+            </div>
+          </div>
+          <p class="hint">Printed at the bottom of the document and exported in the XML as <code>PayeeFinancialAccount</code>. Leave all fields blank to hide the block.</p>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span>Line items</span><span class="sec-ar">البنود</span></summary>
+        <div class="sec-body">
+          <div id="items-editor" class="items-editor"></div>
+          <button type="button" class="btn dashed" id="add-item">+ Add line item</button>
+        </div>
+      </details>
+
+      <details class="sec" open>
+        <summary><span>Notes &amp; payment</span><span class="sec-ar">ملاحظات</span></summary>
+        <div class="sec-body">
+          <div class="field">
+            <label for="f-notes">Notes shown on the document / ملاحظات</label>
+            <textarea id="f-notes" data-bind="notes" rows="3" maxlength="600"></textarea>
+          </div>
+        </div>
+      </details>
+
+      <div class="info-note">
+        <b>ZATCA compliance</b>
+        <p>Tax invoices, credit notes and debit notes include the ZATCA Phase 1 fields: seller &amp; buyer details, VAT numbers, line-level VAT, totals, amount in words, bank details and the TLV-encoded QR code. Quotations, proforma invoices and delivery notes reuse the same seller, buyer and item data.</p>
+        <p><strong>Export XML</strong> produces UBL 2.1 &mdash; <code>Invoice</code> for tax documents: type <code>388</code> tax invoice, <code>381</code> credit note and <code>383</code> debit note, with subtype <code>0100000</code> standard or <code>0200000</code> simplified; <code>DespatchAdvice</code> for delivery notes. Bank details are exported as <code>PayeeFinancialAccount</code>, the PO / Doc. No. as <code>OrderReference</code>, and credit / debit notes carry the original invoice reference (<code>BillingReference</code>) and the reason for issuance (<code>InstructionNote</code>). Quotations and proforma invoices are print-only; Subject / Project is a print heading only and is not sent in the XML.</p>
+        <p>Credit notes (إشعار دائن) reduce the value of a tax invoice; debit notes (إشعار مدين) increase it. For <strong>Phase 2 (integration)</strong>, apply the cryptographic stamp and submit through the ZATCA SDK / Fatoora.</p>
+        <p class="tip">Print tip: choose A4, margins “None”, and enable “Background graphics”.</p>
+      </div>
+    </aside>
+
+    <!-- ===================== PREVIEW ===================== -->
+    <section class="preview-wrap" id="preview-wrap">
+      <div class="paper-stage" id="paper-stage">
+        <div class="paper" id="paper" aria-label="Invoice preview"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===================== XML EXPORT MODAL ===================== -->
+  <div class="modal-backdrop" id="xml-modal" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="xml-modal-title">
+      <div class="modal-head">
+        <div>
+          <h2 id="xml-modal-title">UBL 2.1 XML</h2>
+          <p class="modal-sub" id="xml-modal-sub"></p>
+        </div>
+        <button type="button" class="icon-btn modal-close" id="xml-close" aria-label="Close">✕</button>
+      </div>
+      <p class="modal-note" id="xml-note"></p>
+      <pre class="xml-code" id="xml-code" tabindex="0"></pre>
+      <div class="modal-actions">
+        <span class="modal-tip">In an embedded preview, downloads may be blocked — use Copy XML (or select the code and press Ctrl+C).</span>
+        <button type="button" class="btn ghost" id="xml-copy">Copy XML</button>
+        <button type="button" class="btn primary" id="xml-download">Download .xml</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="qrcode.js"></script>
+  <script src="invoice.js"></script>
+</body>
+</html>
